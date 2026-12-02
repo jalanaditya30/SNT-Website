@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SNT — Shree Narayani Traders</title>
 <script src="data.js"></script>
-<script src="pdc.js"></script>
+<script src="pcd.js"></script>
 <!-- Fonts: preconnect first, then load async so they never block render -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,15 +196,15 @@ kbd { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); bo
 }
 .tab.active .tab-ct { background:var(--terra-1); color:#fff; }
 
-/* PDC companies: one tab, then a company picker under it */
-.pdc-bar {
+/* PCD companies: one tab, then a company picker under it */
+.pcd-bar {
   display:none; align-items:center; gap:10px; flex-wrap:wrap;
   background:var(--surface2); border-bottom:1px solid var(--border);
   padding:9px 28px; font-size:12.5px; color:var(--text-3);
 }
-.pdc-bar.show { display:flex; }
-.pdc-bar label { font-weight:600; color:var(--text-2); }
-.pdc-bar select {
+.pcd-bar.show { display:flex; }
+.pcd-bar label { font-weight:600; color:var(--text-2); }
+.pcd-bar select {
   font-family:'Inter',sans-serif; font-size:13px; color:var(--text);
   background:var(--surface); border:1.5px solid var(--border2); border-radius:8px;
   padding:6px 30px 6px 10px; min-width:220px; max-width:100%; cursor:pointer;
@@ -212,7 +212,7 @@ kbd { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); bo
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7268' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat:no-repeat; background-position:right 10px center;
 }
-.pdc-bar select:focus { outline:none; border-color:var(--terra-2); }
+.pcd-bar select:focus { outline:none; border-color:var(--terra-2); }
 
 /* ═══════════════════════════════════════════════════════
    TOOLBAR
@@ -912,8 +912,8 @@ td.c-pts.pts-locked:hover { background:var(--terra-xlt); color:var(--terra-2); }
 }
 @media (max-width:768px) {
   .header-inner { padding:0 14px; height:62px; gap:12px; }
-  .tab-bar,.toolbar,.pdc-bar { padding-left:14px; padding-right:14px; }
-  .pdc-bar select { flex:1; min-width:0; }
+  .tab-bar,.toolbar,.pcd-bar { padding-left:14px; padding-right:14px; }
+  .pcd-bar select { flex:1; min-width:0; }
   .summary { margin-left:14px; margin-right:14px; }
   .tbl-wrap { margin:14px 8px 48px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .m-kv { grid-template-columns:1fr 1fr; }
@@ -1054,10 +1054,10 @@ td.c-pts.pts-locked:hover { background:var(--terra-xlt); color:var(--terra-2); }
   </button>
 </div>
 
-<!-- ═══════ PDC COMPANY PICKER (shown with the PDC Companies tab) ═══════ -->
-<div class="pdc-bar" id="pdcBar">
-  <label for="pdcSelect">Company</label>
-  <select id="pdcSelect" onchange="setPdcCompany(this.value)"></select>
+<!-- ═══════ PCD COMPANY PICKER (shown with the PCD Companies tab) ═══════ -->
+<div class="pcd-bar" id="pcdBar">
+  <label for="pcdSelect">Company</label>
+  <select id="pcdSelect" onchange="setPcdCompany(this.value)"></select>
 </div>
 
 <!-- ═══════ TOOLBAR ═══════ -->
@@ -1315,11 +1315,11 @@ td.c-pts.pts-locked:hover { background:var(--terra-xlt); color:var(--terra-2); }
 let DATA = [], filtered = [];
 let sF = 'sr', sA = true;
 let qT = '', qC = '';
-/* PDC companies — supplied on demand, loaded from pdc.js. They all sit
-   under one tab (qC === PDC_TAB); qPdc narrows that tab to one company. */
-const PDC_TAB = '__pdc__';
-let PDC_COS = [];
-let qPdc = '';
+/* PCD companies — supplied on demand, loaded from pcd.js. They all sit
+   under one tab (qC === PCD_TAB); qPcd narrows that tab to one company. */
+const PCD_TAB = '__pcd__';
+let PCD_COS = [];
+let qPcd = '';
 let curP = null;
 let lbSrc = '';
 
@@ -1385,14 +1385,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   DATA = CATALOGUE_DATA.slice();
-  /* PDC rows follow the catalogue: numbered on from it, so in "All" they
+  /* PCD rows follow the catalogue: numbered on from it, so in "All" they
      come after the stocked products and every row keeps a unique sr. */
-  if (typeof PDC_DATA !== 'undefined' && PDC_DATA.length) {
+  if (typeof PCD_DATA !== 'undefined' && PCD_DATA.length) {
     let next = DATA.reduce((m, d) => Math.max(m, d.sr), 0);
-    PDC_DATA.forEach(d => DATA.push(Object.assign({}, d, { sr: ++next, pdc: true })));
-    PDC_COS = (typeof PDC_META !== 'undefined' && PDC_META.companies)
-      ? PDC_META.companies.slice()
-      : [...new Set(PDC_DATA.map(d => d.company))];
+    PCD_DATA.forEach(d => DATA.push(Object.assign({}, d, { sr: ++next, pcd: true })));
+    PCD_COS = (typeof PCD_META !== 'undefined' && PCD_META.companies)
+      ? PCD_META.companies.slice()
+      : [...new Set(PCD_DATA.map(d => d.company))];
   }
 
   /* Header shows just the day: "09 Oct 2026, 05:42 PM" → "9 Oct". */
@@ -1431,7 +1431,7 @@ window.addEventListener('DOMContentLoaded', () => {
 ══════════════════════════════════════════════════════ */
 function initCompanies() {
   const styleEl = document.createElement('style');
-  CATALOGUE_META.companies.concat(PDC_COS).forEach((co, i) => {
+  CATALOGUE_META.companies.concat(PCD_COS).forEach((co, i) => {
     const pal = CO_PALETTE[i % CO_PALETTE.length];
     const cls = `co-dyn-${i}`;
     CO_CLASS[co]  = cls;
@@ -1471,31 +1471,31 @@ function buildTabs() {
     btn.onclick    = () => setTab(btn, co);
     bar.appendChild(btn);
   });
-  if (PDC_COS.length) {
-    const cnt = DATA.filter(d => d.pdc).length;
+  if (PCD_COS.length) {
+    const cnt = DATA.filter(d => d.pcd).length;
     const btn = document.createElement('button');
     btn.className  = 'tab';
-    btn.dataset.co = PDC_TAB;
-    btn.innerHTML  = `PDC Companies <span class="tab-ct">${PDC_COS.length}</span>`;
-    btn.title      = `${cnt.toLocaleString('en-IN')} products from ${PDC_COS.length} PDC companies`;
-    btn.onclick    = () => setTab(btn, PDC_TAB);
+    btn.dataset.co = PCD_TAB;
+    btn.innerHTML  = `PCD Companies <span class="tab-ct">${PCD_COS.length}</span>`;
+    btn.title      = `${cnt.toLocaleString('en-IN')} products from ${PCD_COS.length} PCD companies`;
+    btn.onclick    = () => setTab(btn, PCD_TAB);
     bar.appendChild(btn);
-    buildPdcSelect();
+    buildPcdSelect();
   }
 }
-/* A–Z list, so a long list of PDC companies stays easy to find in. */
-function buildPdcSelect() {
-  const sel = document.getElementById('pdcSelect');
-  const total = DATA.filter(d => d.pdc).length;
-  const opts = [`<option value="">All PDC companies (${total.toLocaleString('en-IN')})</option>`];
-  PDC_COS.slice().sort((a, b) => a.localeCompare(b)).forEach(co => {
-    const n = DATA.filter(d => d.pdc && d.company === co).length;
+/* A–Z list, so a long list of PCD companies stays easy to find in. */
+function buildPcdSelect() {
+  const sel = document.getElementById('pcdSelect');
+  const total = DATA.filter(d => d.pcd).length;
+  const opts = [`<option value="">All PCD companies (${total.toLocaleString('en-IN')})</option>`];
+  PCD_COS.slice().sort((a, b) => a.localeCompare(b)).forEach(co => {
+    const n = DATA.filter(d => d.pcd && d.company === co).length;
     opts.push(`<option value="${esc(co)}">${esc(co)} (${n.toLocaleString('en-IN')})</option>`);
   });
   sel.innerHTML = opts.join('');
 }
-function setPdcCompany(co) {
-  qPdc = co; curPage = 0;
+function setPcdCompany(co) {
+  qPcd = co; curPage = 0;
   render();
 }
 
@@ -1543,9 +1543,9 @@ function photoUrl(filename) {
 function applyFilters() {
   const q = qT.trim().toLowerCase();
   filtered = DATA.filter(p => {
-    if (qC === PDC_TAB) {
-      if (!p.pdc) return false;
-      if (qPdc && p.company !== qPdc) return false;
+    if (qC === PCD_TAB) {
+      if (!p.pcd) return false;
+      if (qPcd && p.company !== qPcd) return false;
     } else if (qC && p.company !== qC) return false;
     if (!q) return true;
     return (
@@ -1618,8 +1618,8 @@ function render() {
   tmp.innerHTML = slice.map(p => {
     const cls  = CO_CLASS[p.company]  || 'co-dyn-0';
     const sh   = CO_SHORT[p.company]  || p.company;
-    const ptsOpen = ptsUnlocked || p.pdc;   // PDC rates are NA, nothing to lock
-    const pts  = p.pdc ? 'NA' : ptsUnlocked ? (p.pts != null ? fmtN(p.pts) : '—') : '🔒';
+    const ptsOpen = ptsUnlocked || p.pcd;   // PCD rates are NA, nothing to lock
+    const pts  = p.pcd ? 'NA' : ptsUnlocked ? (p.pts != null ? fmtN(p.pts) : '—') : '🔒';
     const mrp  = p.mrp        != null ? fmtN(p.mrp)        : '—';
     const box  = p.inBoxes    != null ? fmtN(p.inBoxes)    : '—';
     const ship = p.shipperQty != null ? fmtN(p.shipperQty) : '—';
@@ -1646,7 +1646,7 @@ function render() {
       <td class="c-prod"><div class="prod-main">${q ? hi(p.product,q) : esc(p.product)}${cam}</div>${meta}</td>
       <td class="c-co col-co"><span class="co-badge ${cls}">${esc(sh)}</span></td>
       <td class="c-pack col-pack"><span class="pack-tag">${q ? hi(p.pack,q) : esc(p.pack)}</span></td>
-      <td class="c-pts${p.pdc ? ' pts-na' : ptsOpen ? '' : ' pts-locked'}" ${ptsOpen ? '' : 'onclick="event.stopPropagation();openPtsLock()"'}>${pts}</td>
+      <td class="c-pts${p.pcd ? ' pts-na' : ptsOpen ? '' : ' pts-locked'}" ${ptsOpen ? '' : 'onclick="event.stopPropagation();openPtsLock()"'}>${pts}</td>
       <td class="c-mrp col-mrp">${mrp}</td>
       <td class="c-num col-inbox">${box}</td>
       <td class="c-num col-ship">${ship}</td>
@@ -1676,15 +1676,15 @@ function render() {
 function updateSummary() {
   const all = filtered.length;
   let h = '';
-  /* In the PDC tab the strip lists the PDC companies in view (there can be
+  /* In the PCD tab the strip lists the PCD companies in view (there can be
      many, so only those with results); elsewhere it lists the stocked
-     divisions plus one PDC total. */
-  const inPdc = qC === PDC_TAB;
-  const strip = inPdc
-    ? PDC_COS.filter(co => filtered.some(d => d.company === co))
+     divisions plus one PCD total. */
+  const inPcd = qC === PCD_TAB;
+  const strip = inPcd
+    ? PCD_COS.filter(co => filtered.some(d => d.company === co))
     : CATALOGUE_META.companies;
-  const MAX_PDC_PILLS = 12;
-  strip.slice(0, inPdc ? MAX_PDC_PILLS : strip.length).forEach((co, i) => {
+  const MAX_PCD_PILLS = 12;
+  strip.slice(0, inPcd ? MAX_PCD_PILLS : strip.length).forEach((co, i) => {
     const cnt = filtered.filter(d => d.company === co).length;
     const col = CO_COLORS[co] || { bg:'#f0ece4', text:'#4a4640' };
     const sh  = CO_SHORT[co]  || co;
@@ -1694,15 +1694,15 @@ function updateSummary() {
       <span style="color:${col.text};font-size:12px">${esc(sh)}</span>
     </div>`;
   });
-  if (inPdc && strip.length > MAX_PDC_PILLS) {
-    h += `<div class="s-sep"></div><span style="font-size:12px;color:var(--text-3)">+${strip.length - MAX_PDC_PILLS} more</span>`;
+  if (inPcd && strip.length > MAX_PCD_PILLS) {
+    h += `<div class="s-sep"></div><span style="font-size:12px;color:var(--text-3)">+${strip.length - MAX_PCD_PILLS} more</span>`;
   }
-  if (PDC_COS.length && !inPdc) {
-    const cnt = filtered.filter(d => d.pdc).length;
+  if (PCD_COS.length && !inPcd) {
+    const cnt = filtered.filter(d => d.pcd).length;
     h += '<div class="s-sep"></div>';
     h += `<div class="sco" style="background:var(--surface3)">
       <span class="sco-num" style="color:var(--text-2)">${cnt.toLocaleString('en-IN')}</span>
-      <span style="color:var(--text-2);font-size:12px">PDC</span>
+      <span style="color:var(--text-2);font-size:12px">PCD</span>
     </div>`;
   }
 
@@ -1732,8 +1732,8 @@ function openModal(sr) {
 
   // Pricing hero
   const mPtsEl = document.getElementById('mPTS');
-  mPtsEl.style.color = p.pdc ? 'var(--text-4)' : '';
-  if (p.pdc) {
+  mPtsEl.style.color = p.pcd ? 'var(--text-4)' : '';
+  if (p.pcd) {
     mPtsEl.textContent = 'NA';
     mPtsEl.classList.remove('locked');
     mPtsEl.onclick = null;
@@ -1974,13 +1974,13 @@ function setTab(btn, co) {
   qC = co; curPage = 0;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  showPdcBar(co === PDC_TAB);
+  showPcdBar(co === PCD_TAB);
   render();
 }
-function showPdcBar(on) {
-  const bar = document.getElementById('pdcBar');
+function showPcdBar(on) {
+  const bar = document.getElementById('pcdBar');
   bar.classList.toggle('show', on);
-  if (!on) { qPdc = ''; document.getElementById('pdcSelect').value = ''; }
+  if (!on) { qPcd = ''; document.getElementById('pcdSelect').value = ''; }
 }
 function clearPills() {
   document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
@@ -1997,7 +1997,7 @@ function resetAll() {
   clearPills();
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelector('.tab[data-co=""]').classList.add('active');
-  showPdcBar(false);
+  showPcdBar(false);
   refreshArrows(); render();
 }
 function sortBy(f) {
@@ -2224,7 +2224,7 @@ function buildOrderText() {
       return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib) || a.localeCompare(b);
     })
     .forEach(co => {
-    lines.push(byCo[co][0].p.pdc ? `*${co}* (PDC)` : `*${co}*`);
+    lines.push(byCo[co][0].p.pcd ? `*${co}* (PCD)` : `*${co}*`);
     lines.push('');
     byCo[co].forEach(({p, qty}) => {
       lineNo++;
@@ -2334,7 +2334,7 @@ function submitPtsPassword() {
     render();
     if (curP) {
       const mPtsEl = document.getElementById('mPTS');
-      mPtsEl.textContent = curP.pdc ? 'NA' : curP.pts != null ? `₹${fmtN(curP.pts)}` : '—';
+      mPtsEl.textContent = curP.pcd ? 'NA' : curP.pts != null ? `₹${fmtN(curP.pts)}` : '—';
       mPtsEl.classList.remove('locked');
       mPtsEl.onclick = null;
     }
